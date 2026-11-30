@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plataforma de Denúncia Cidadã – Água e Esgoto</title>
+  <style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--azul:#0b4f6c;--aqua:#14879a;--claro:#eaf6f8;--laranja:#c75b00;--texto:#1b2a33;--borda:#c9dde2}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--claro);color:var(--texto);line-height:1.55;min-height:100vh;padding-bottom:2rem}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+.pular{position:absolute;left:-999px;top:0;background:var(--azul);color:#fff;padding:.6rem 1rem;z-index:10}
+.pular:focus{left:0}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.barra-acess{display:flex;gap:.4rem;justify-content:flex-end;max-width:780px;margin:0 auto;padding:.6rem 1rem}
+.barra-acess button{background:#fff;color:var(--azul);border:1.5px solid var(--azul);padding:.35rem .7rem;font-size:.9rem;border-radius:999px}
+.barra-acess button:hover{background:var(--azul);color:#fff}
+.container{max-width:780px;margin:0 auto;padding:0 1rem}
+.container.largo{max-width:1000px}
+.hero{background:linear-gradient(135deg,var(--azul),var(--aqua));color:#fff;border-radius:18px;padding:2rem 1.5rem 0;text-align:center;overflow:hidden;margin-bottom:1.5rem}
+.hero h1{font-size:2rem;line-height:1.2;margin:.5rem 0}
+.hero p{max-width:34rem;margin:0 auto 1rem;font-size:1.1rem}
+.hero svg{display:block;width:100%;height:auto;margin-top:.5rem}
+.gota{width:64px;height:64px}
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-bottom:1.5rem;list-style:none}
+.passos li{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:1rem;text-align:center}
+.passos .n{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--azul);color:#fff;font-weight:bold;margin-bottom:.4rem}
+.passos strong{display:block;color:var(--azul)}
+.passos span.t{font-size:.95rem}
+form#formDenuncia,.consulta,#painel section,#formLogin{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem}
+form#formDenuncia{display:flex;flex-direction:column}
+.form-group{margin-bottom:1.1rem}
+label{display:block;font-weight:600;color:var(--azul);margin-bottom:.3rem}
+input[type=text],input[type=number],input[type=file],input[type=password],textarea,select{width:100%;padding:.75rem;border:1.5px solid #9db8bf;border-radius:10px;background:#fff;font-size:1rem;font-family:inherit;color:var(--texto)}
+select{width:auto}
+input:focus,textarea:focus,select:focus{border-color:var(--aqua);box-shadow:0 0 0 3px rgba(20,135,154,.2);outline:none}
+textarea{resize:vertical}
+fieldset.form-endereco{border:1.5px dashed var(--aqua);border-radius:12px;padding:1rem 1rem .4rem;margin-bottom:1.2rem;background:var(--claro)}
+fieldset legend{font-weight:700;color:var(--azul);padding:0 .5rem}
+fieldset .form-group:nth-of-type(n){margin-bottom:1rem}
+button{background:var(--azul);color:#fff;padding:.9rem 1.2rem;border:none;border-radius:10px;font-size:1.05rem;font-weight:600;cursor:pointer;transition:background .2s}
+button:hover{background:#08384e}
+form#formDenuncia>button[type=submit]{background:var(--laranja)}
+form#formDenuncia>button[type=submit]:hover{background:#9c4600}
+button.secundario{background:#fff;color:var(--azul);border:2px solid var(--aqua);padding:.6rem .9rem;font-size:.98rem;margin-bottom:.4rem}
+button.secundario:hover{background:var(--claro)}
+.erro{display:block;color:#b00020;font-size:.92rem;margin-top:.25rem}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#b00020}
+.ajuda{font-size:.92rem;color:#476069;margin:.3rem 0 .8rem}
+.mensagem-escondida{display:none}
+.mensagem-sucesso,.mensagem-erro{display:block;padding:1.1rem;border-radius:12px;margin-bottom:1.5rem;font-weight:600;text-align:center}
+.mensagem-sucesso{background:#e3f6e8;border:2px solid #2e8b4f;color:#14532d}
+.mensagem-erro{background:#fde8ea;border:2px solid #b00020;color:#7a1020}
+.protocolo-num{display:inline-block;margin:.3rem 0;padding:.2rem .8rem;background:#fff;border-radius:8px;font-size:1.4rem;letter-spacing:.05em}
+h2{color:var(--azul);font-size:1.3rem;margin-bottom:1rem}
+.etapas{margin:1rem 0 0 1.5rem;line-height:2}
+.etapas .atual{font-weight:700;color:var(--azul)}
+.tabela-rolagem{overflow-x:auto;margin-bottom:1rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--borda);padding:.55rem;text-align:left;vertical-align:top}
+th{background:var(--azul);color:#fff}
+.barra-linha{display:flex;align-items:center;gap:.6rem;margin-bottom:.45rem}
+.barra-nome{width:9rem;flex-shrink:0}
+.barra{height:1.1rem;background:var(--aqua);border-radius:4px;min-width:4px}
+.barra-num{font-weight:700}
+a{color:var(--azul)}
+footer{text-align:center;font-size:.92rem;color:#476069;margin-top:1rem}
+@media(max-width:600px){.passos{grid-template-columns:1fr}.hero h1{font-size:1.5rem}}
+body.alto-contraste{background:#000;color:#fff}
+body.alto-contraste .hero{background:#000;border:2px solid #ff0}
+body.alto-contraste form#formDenuncia,body.alto-contraste .consulta,body.alto-contraste #painel section,body.alto-contraste #formLogin,body.alto-contraste .passos li,body.alto-contraste fieldset.form-endereco{background:#000;border:2px solid #fff}
+body.alto-contraste h1,body.alto-contraste h2,body.alto-contraste label,body.alto-contraste legend,body.alto-contraste .passos strong,body.alto-contraste footer{color:#ff0}
+body.alto-contraste input,body.alto-contraste textarea,body.alto-contraste select{background:#000;color:#fff;border:2px solid #fff}
+body.alto-contraste a{color:#0ff}
+body.alto-contraste button,body.alto-contraste form#formDenuncia>button[type=submit]{background:#ff0;color:#000}
+body.alto-contraste button.secundario,body.alto-contraste .barra-acess button{background:#000;color:#ff0;border:2px solid #ff0}
+body.alto-contraste .erro{color:#ff8a8a}
+body.alto-contraste .ajuda{color:#fff}
+body.alto-contraste th{background:#ff0;color:#000}
+body.alto-contraste .barra{background:#ff0}
+body.alto-contraste .mensagem-sucesso,body.alto-contraste .mensagem-erro{background:#000;color:#fff;border:2px solid #fff}
+body.alto-contraste .protocolo-num{background:#000;border:2px solid #ff0;color:#ff0}
+</style>
+</head>
+<body>
+  <a class="pular" href="#formDenuncia">Pular para o formulário</a>
+
+  <div class="barra-acess" role="toolbar" aria-label="Opções de acessibilidade">
+    <button type="button" id="aMenos" aria-label="Diminuir tamanho do texto">A−</button>
+    <button type="button" id="aMais" aria-label="Aumentar tamanho do texto">A+</button>
+    <button type="button" id="contraste" aria-pressed="false">Alto contraste</button>
+  </div>
+
+  <main class="container" id="viewSite">
+    <header class="hero">
+      <svg class="gota" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4C32 4 12 28 12 41a20 20 0 0 0 40 0C52 28 32 4 32 4z" fill="#fff"/><path d="M24 42a8 8 0 0 0 8 8" stroke="#14879a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <h1>Denuncie problemas de água e esgoto</h1>
+      <p>Viu um vazamento ou esgoto a céu aberto? Conte aqui, receba um protocolo e acompanhe a solução.</p>
+      <svg viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C100 10 200 70 300 40S500 10 600 40 750 60 800 35V90H0z" fill="#fff" opacity=".35"/><path d="M0 60C120 30 230 85 350 55S560 30 680 58 770 70 800 55V90H0z" fill="#eaf6f8"/></svg>
+    </header>
+
+    <ol class="passos" aria-label="Como funciona">
+      <li><span class="n">1</span><strong>Denuncie</strong><span class="t">Preencha o endereço e anexe uma foto.</span></li>
+      <li><span class="n">2</span><strong>Guarde o protocolo</strong><span class="t">Você recebe um número de acompanhamento.</span></li>
+      <li><span class="n">3</span><strong>Acompanhe</strong><span class="t">Veja se a equipe já está resolvendo.</span></li>
+    </ol>
+
+    <form id="formDenuncia" novalidate>
+      <div class="form-group">
+        <label for="nome">Nome completo:</label>
+        <input type="text" id="nome" name="nome" autocomplete="name" required aria-describedby="e-nome" />
+        <span class="erro" id="e-nome" role="alert"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="dias">Há quantos dias ocorre o problema?</label>
+        <input type="number" id="dias" name="dias" min="0" inputmode="numeric" required aria-describedby="e-dias" />
+        <span class="erro" id="e-dias" role="alert"></span>
+      </div>
+
+      <fieldset class="form-endereco">
+        <legend>📍 Endereço do problema</legend>
+        <div class="form-group">
+          <label for="bairro">Bairro:</label>
+          <input type="text" id="bairro" name="bairro" required aria-describedby="e-bairro" />
+          <span class="erro" id="e-bairro" role="alert"></span>
+        </div>
+        <div class="form-group">
+          <label for="rua">Rua:</label>
+          <input type="text" id="rua" name="rua" required aria-describedby="e-rua" />
+          <span class="erro" id="e-rua" role="alert"></span>
+        </div>
+        <div class="form-group">
+          <label for="quadra">Quadra:</label>
+          <input type="text" id="quadra" name="quadra" required aria-describedby="e-quadra" />
+          <span class="erro" id="e-quadra" role="alert"></span>
+        </div>
+        <div class="form-group">
+          <label for="numero">Número da casa:</label>
+          <input type="text" id="numero" name="numero" required aria-describedby="e-numero" />
+          <span class="erro" id="e-numero" role="alert"></span>
+        </div>
+        <button type="button" id="btnLocal" class="secundario">📌 Usar minha localização atual</button>
+        <p id="localStatus" class="ajuda" aria-live="polite">A localização é opcional e ajuda a equipe a encontrar o problema.</p>
+      </fieldset>
+
+      <div class="form-group">
+        <label for="detalhes">Descreva mais detalhadamente o problema:</label>
+        <textarea id="detalhes" name="detalhes" rows="4" placeholder="Digite aqui..." required aria-describedby="e-detalhes"></textarea>
+        <span class="erro" id="e-detalhes" role="alert"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="midia">Anexe uma foto ou vídeo do problema:</label>
+        <input type="file" id="midia" name="midia" accept="image/*,video/*" required aria-describedby="e-midia" />
+        <span class="erro" id="e-midia" role="alert"></span>
+      </div>
+
+      <button type="submit">📤 Enviar denúncia</button>
+    </form>
+
+    <div id="mensagem" class="mensagem-escondida" role="status" aria-live="polite" tabindex="-1"></div>
+
+    <section class="consulta" aria-labelledby="tConsulta">
+      <h2 id="tConsulta">🔎 Acompanhar denúncia</h2>
+      <form id="formConsulta" novalidate>
+        <div class="form-group">
+          <label for="protocolo">Número do protocolo:</label>
+          <input type="text" id="protocolo" placeholder="Ex.: AG-2026-12345" autocomplete="off" />
+        </div>
+        <button type="submit">Consultar status</button>
+      </form>
+      <div id="resultado" aria-live="polite"></div>
+    </section>
+
+    <footer>
+      <p>© 2026 Plataforma Cidadã | <a href="#admin">Área do órgão responsável</a></p>
+    </footer>
+  </main>
+
+  <main class="container largo" id="viewAdmin" hidden>
+    <header>
+      <h1>🛠️ Painel do órgão responsável</h1>
+      <p><a href="#site">← Voltar ao site</a></p>
+    </header>
+
+    <form id="formLogin" novalidate>
+      <div class="form-group">
+        <label for="senha">Senha de acesso:</label>
+        <input type="password" id="senha" autocomplete="current-password" />
+        <span class="erro" id="e-senha" role="alert"></span>
+      </div>
+      <button type="submit">Entrar</button>
+    </form>
+
+    <div id="painel" hidden>
+      <section aria-labelledby="tResumo">
+        <h2 id="tResumo">Denúncias por bairro</h2>
+        <div id="grafico"></div>
+      </section>
+
+      <section aria-labelledby="tLista">
+        <h2 id="tLista">Todas as denúncias</h2>
+        <div class="form-group">
+          <label for="filtro">Filtrar por bairro:</label>
+          <input type="text" id="filtro" placeholder="Digite o bairro" />
+        </div>
+        <div class="tabela-rolagem">
+          <table>
+            <caption class="so-leitor">Lista de denúncias registradas</caption>
+            <thead><tr>
+              <th scope="col">Protocolo</th><th scope="col">Data</th><th scope="col">Bairro / Endereço</th>
+              <th scope="col">Problema</th><th scope="col">Mapa</th><th scope="col">Status</th>
+            </tr></thead>
+            <tbody id="tabela"></tbody>
+          </table>
+        </div>
+        <button type="button" id="exportar" class="secundario">⬇️ Exportar CSV</button>
+      </section>
+    </div>
+  </main>
+
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
+  </div>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>try { new window.VLibras.Widget('https://vlibras.gov.br/app'); } catch (e) {}</script>
+
+  <script>
+/* ===== Dados (localStorage) ===== */
+const CHAVE = 'denuncias_v2';
+const STATUS = ['Recebida', 'Em análise', 'Equipe a caminho', 'Resolvida'];
+const SENHA_ADMIN = 'admin123'; // demonstração: troque antes de usar
+
+const lerTodas = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || []; } catch (e) { return []; } };
+const salvarTodas = (l) => { try { localStorage.setItem(CHAVE, JSON.stringify(l)); return true; } catch (e) { return false; } };
+const $ = (id) => document.getElementById(id);
+
+function gerarProtocolo(lista) {
+  let p;
+  do { p = 'AG-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random() * 100000)).padStart(5, '0'); }
+  while (lista.some((d) => d.protocolo === p));
+  return p;
+}
+function el(tag, texto, cls) {
+  const e = document.createElement(tag);
+  if (texto !== undefined) e.textContent = texto;
+  if (cls) e.className = cls;
+  return e;
+}
+const fmtData = (iso) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+const linkMapa = (d) => d.lat ? `https://www.openstreetmap.org/?mlat=${d.lat}&mlon=${d.lng}#map=18/${d.lat}/${d.lng}` : null;
+
+/* ===== Barra de acessibilidade ===== */
+(function () {
+  let tam = 100;
+  try { tam = Number(localStorage.getItem('tam')) || 100; if (localStorage.getItem('contraste') === '1') document.body.classList.add('alto-contraste'); } catch (e) {}
+  const aplicar = () => { document.documentElement.style.fontSize = tam + '%'; try { localStorage.setItem('tam', tam); } catch (e) {} };
+  aplicar();
+  if ($('aMais')) {
+    $('aMais').onclick = () => { tam = Math.min(160, tam + 10); aplicar(); };
+    $('aMenos').onclick = () => { tam = Math.max(80, tam - 10); aplicar(); };
+    const c = $('contraste');
+    c.setAttribute('aria-pressed', document.body.classList.contains('alto-contraste'));
+    c.onclick = () => {
+      const on = document.body.classList.toggle('alto-contraste');
+      c.setAttribute('aria-pressed', on);
+      try { localStorage.setItem('contraste', on ? '1' : '0'); } catch (e) {}
+    };
+  }
+})();
+
+/* ===== Página inicial ===== */
+if ($('formDenuncia')) {
+  const form = $('formDenuncia');
+  const mensagem = $('mensagem');
+  let coords = null;
+
+  $('btnLocal').onclick = () => {
+    const st = $('localStatus');
+    if (!navigator.geolocation) { st.textContent = 'Seu navegador não permite obter a localização. Preencha o endereço.'; return; }
+    st.textContent = 'Obtendo localização...';
+    navigator.geolocation.getCurrentPosition(
+      (p) => { coords = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }; st.textContent = '✅ Localização registrada.'; },
+      () => { st.textContent = 'Não foi possível obter a localização. Você pode continuar só com o endereço.'; }
+    );
+  };
+
+  const campos = {
+    nome: 'Informe seu nome completo.', dias: 'Informe há quantos dias o problema ocorre (0 ou mais).',
+    bairro: 'Informe o bairro.', rua: 'Informe a rua.', quadra: 'Informe a quadra.',
+    numero: 'Informe o número da casa.', detalhes: 'Descreva o problema.', midia: 'Anexe uma foto ou vídeo.'
+  };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let primeiroErro = null;
+    for (const id in campos) {
+      const campo = $(id), ok = campo.value.trim() !== '' && (id !== 'dias' || Number(campo.value) >= 0);
+      $('e-' + id).textContent = ok ? '' : campos[id];
+      campo.setAttribute('aria-invalid', !ok);
+      if (!ok && !primeiroErro) primeiroErro = campo;
+    }
+    if (primeiroErro) { primeiroErro.focus(); return; }
+
+    const lista = lerTodas();
+    const d = {
+      protocolo: gerarProtocolo(lista),
+      nome: $('nome').value.trim(), dias: Number($('dias').value),
+      bairro: $('bairro').value.trim(), rua: $('rua').value.trim(),
+      quadra: $('quadra').value.trim(), numero: $('numero').value.trim(),
+      detalhes: $('detalhes').value.trim(), midia: $('midia').files[0].name,
+      lat: coords ? coords.lat : null, lng: coords ? coords.lng : null,
+      status: STATUS[0], data: new Date().toISOString()
+    };
+    lista.push(d);
+    if (!salvarTodas(lista)) { mensagem.className = 'mensagem-erro'; mensagem.textContent = 'Não foi possível salvar a denúncia neste navegador. Tente novamente.'; mensagem.focus(); return; }
+
+    mensagem.className = 'mensagem-sucesso';
+    mensagem.replaceChildren(
+      el('span', '✅ Denúncia registrada com sucesso!'), el('br'),
+      el('span', 'Guarde seu protocolo: '), el('strong', d.protocolo, 'protocolo-num'), el('br'),
+      el('span', 'Use-o em "Acompanhar denúncia" para ver o andamento.')
+    );
+    mensagem.focus();
+    form.reset(); coords = null;
+    $('localStatus').textContent = 'A localização é opcional e ajuda a equipe a encontrar o problema.';
+  });
+
+  $('formConsulta').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cod = $('protocolo').value.trim().toUpperCase();
+    const box = $('resultado');
+    const d = lerTodas().find((x) => x.protocolo === cod);
+    box.replaceChildren();
+    if (!d) { box.append(el('p', 'Protocolo não encontrado. Confira o número e tente de novo.', 'mensagem-erro')); return; }
+    box.append(el('p', `Denúncia ${d.protocolo}, registrada em ${fmtData(d.data)}.`));
+    const ol = el('ol', undefined, 'etapas');
+    const atual = STATUS.indexOf(d.status);
+    STATUS.forEach((s, i) => {
+      const li = el('li', (i < atual ? '✔ ' : i === atual ? '➜ ' : '') + s + (i === atual ? ' (situação atual)' : ''));
+      if (i === atual) li.className = 'atual';
+      ol.append(li);
+    });
+    box.append(ol);
+  });
+}
+
+/* ===== Painel do órgão ===== */
+if ($('formLogin')) {
+  const painel = $('painel'), login = $('formLogin');
+  const entrar = () => { login.hidden = true; painel.hidden = false; desenhar(); };
+  if (sessionStorage.getItem('adm') === '1') entrar();
+
+  login.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if ($('senha').value === SENHA_ADMIN) { sessionStorage.setItem('adm', '1'); entrar(); }
+    else { $('e-senha').textContent = 'Senha incorreta.'; $('senha').focus(); }
+  });
+  $('filtro').addEventListener('input', desenhar);
+
+  function desenhar() {
+    const todas = lerTodas();
+    const g = $('grafico'); g.replaceChildren();
+    const cont = {};
+    todas.forEach((d) => { const b = d.bairro.toLowerCase(); cont[b] = cont[b] || { nome: d.bairro, n: 0 }; cont[b].n++; });
+    const itens = Object.values(cont).sort((a, b) => b.n - a.n);
+    if (!itens.length) g.append(el('p', 'Nenhuma denúncia registrada ainda.'));
+    const max = itens.length ? itens[0].n : 1;
+    itens.forEach((i) => {
+      const linha = el('div', undefined, 'barra-linha');
+      const barra = el('div', undefined, 'barra'); barra.style.width = (i.n / max * 100) + '%';
+      linha.append(el('span', i.nome, 'barra-nome'), barra, el('span', String(i.n), 'barra-num'));
+      g.append(linha);
+    });
+
+    const filtro = $('filtro').value.trim().toLowerCase();
+    const tb = $('tabela'); tb.replaceChildren();
+    todas.filter((d) => d.bairro.toLowerCase().includes(filtro)).reverse().forEach((d) => {
+      const tr = el('tr');
+      tr.append(el('td', d.protocolo), el('td', fmtData(d.data)),
+        el('td', `${d.bairro} – ${d.rua}, Qd ${d.quadra}, nº ${d.numero}`),
+        el('td', `${d.detalhes} (há ${d.dias} dia(s); mídia: ${d.midia})`));
+      const tdMapa = el('td'), url = linkMapa(d);
+      if (url) { const a = el('a', 'Ver mapa'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; tdMapa.append(a); } else tdMapa.textContent = '—';
+      const tdSt = el('td'), sel = el('select');
+      sel.setAttribute('aria-label', 'Status da denúncia ' + d.protocolo);
+      STATUS.forEach((s) => { const o = el('option', s); o.value = s; if (s === d.status) o.selected = true; sel.append(o); });
+      sel.onchange = () => { const l = lerTodas(); const x = l.find((y) => y.protocolo === d.protocolo); if (x) { x.status = sel.value; salvarTodas(l); } };
+      tdSt.append(sel);
+      tr.append(tdMapa, tdSt); tb.append(tr);
+    });
+  }
+
+  $('exportar').onclick = () => {
+    const cab = ['protocolo', 'data', 'nome', 'bairro', 'rua', 'quadra', 'numero', 'dias', 'detalhes', 'lat', 'lng', 'status'];
+    const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const csv = [cab.join(',')].concat(lerTodas().map((d) => cab.map((c) => q(d[c])).join(','))).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'denuncias.csv'; a.click();
+  };
+}
+
+/* ===== Alternar entre site e painel (um único arquivo) ===== */
+function mostrarTela() {
+  const adm = location.hash === '#admin';
+  $('viewAdmin').hidden = !adm;
+  $('viewSite').hidden = adm;
+  if (adm && typeof desenhar === 'function') desenhar();
+}
+window.addEventListener('hashchange', mostrarTela);
+mostrarTela();
+
+  </script>
+</body>
+</html>
