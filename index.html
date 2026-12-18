@@ -83,6 +83,19 @@ body.alto-contraste .protocolo-num{background:#000;border:2px solid #ff0;color:#
 .notas{border:none;display:flex;flex-wrap:wrap;gap:.8rem;margin-bottom:1rem}.notas legend{font-weight:700;color:var(--azul);margin-bottom:.4rem}.notas label{display:inline-flex;align-items:center;gap:.3rem;margin:0}.notas input{width:auto}
 #tabela img{width:90px;height:auto;border-radius:6px;display:block}#listaFb{margin-left:1.2rem;line-height:1.8}
 body.alto-contraste .notas legend{color:#ff0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin-bottom:1.2rem}
+.card{border:1px solid var(--borda);border-radius:12px;padding:.7rem;text-align:center;background:var(--claro)}.card strong{display:block;font-size:1.7rem;color:var(--azul)}.card span{font-size:.85rem}
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem}.filtros select{width:100%}
+h3{color:var(--azul);margin:.8rem 0 .5rem;font-size:1.05rem}
+tr.urgente{background:#fff1e0}
+td textarea{width:170px;font-size:.9rem;padding:.4rem}
+.foto-btn{background:none;padding:0;border:none;border-radius:6px}.foto-btn:hover{background:none}
+button.perigo{background:#fff;color:#b00020;border:2px solid #b00020;padding:.4rem .7rem;font-size:.9rem}button.perigo:hover{background:#fde8ea}
+dialog{border:none;border-radius:14px;padding:1rem;max-width:95vw}dialog img{max-width:90vw;max-height:75vh;display:block;margin-bottom:.8rem}
+#listaFb li{margin-bottom:.4rem}
+body.alto-contraste .card,body.alto-contraste tr.urgente,body.alto-contraste dialog{background:#000;color:#fff;border:2px solid #fff}
+body.alto-contraste button.perigo{background:#000;color:#ff8a8a;border:2px solid #ff8a8a}
+body.alto-contraste h3{color:#ff0}body.alto-contraste .card strong{color:#ff0}
 </style>
 </head>
 <body>
@@ -230,22 +243,30 @@ body.alto-contraste .notas legend{color:#ff0}
       <p><button type="button" id="sair" class="secundario">Sair</button></p>
       <p id="erroPainel" class="erro" role="alert"></p>
       <section aria-labelledby="tResumo">
-        <h2 id="tResumo">Denúncias por bairro</h2>
+        <h2 id="tResumo">Resumo</h2>
+        <div id="cards" class="cards"></div>
+        <h3>Denúncias por bairro</h3>
         <div id="grafico"></div>
       </section>
 
       <section aria-labelledby="tLista">
         <h2 id="tLista">Todas as denúncias</h2>
-        <div class="form-group">
-          <label for="filtro">Filtrar por bairro:</label>
-          <input type="text" id="filtro" placeholder="Digite o bairro" />
+        <div class="filtros">
+          <div class="form-group"><label for="filtro">Bairro:</label><input type="text" id="filtro" placeholder="Digite o bairro" /></div>
+          <div class="form-group"><label for="fStatus">Situação:</label>
+            <select id="fStatus"><option value="">Todas</option><option>Recebida</option><option>Em análise</option><option>Equipe a caminho</option><option>Resolvida</option></select></div>
+          <div class="form-group"><label for="fPrior">Prioridade:</label>
+            <select id="fPrior"><option value="">Todas</option><option>Alta</option><option>Média</option><option>Baixa</option></select></div>
+          <div class="form-group"><label for="ordem">Ordenar por:</label>
+            <select id="ordem"><option value="prior">Prioridade</option><option value="recentes">Mais recentes</option><option value="antigas">Mais antigas</option></select></div>
         </div>
         <div class="tabela-rolagem">
           <table>
             <caption class="so-leitor">Lista de denúncias registradas</caption>
             <thead><tr>
-              <th scope="col">Protocolo</th><th scope="col">Data</th><th scope="col">Bairro / Endereço</th>
-              <th scope="col">Problema</th><th scope="col">Foto</th><th scope="col">Mapa</th><th scope="col">Status</th>
+              <th scope="col">Protocolo / Data</th><th scope="col">Endereço</th><th scope="col">Problema</th>
+              <th scope="col">Foto</th><th scope="col">Mapa</th><th scope="col">Prioridade</th><th scope="col">Status</th>
+              <th scope="col">Observação interna</th><th scope="col">Ações</th>
             </tr></thead>
             <tbody id="tabela"></tbody>
           </table>
@@ -261,6 +282,11 @@ body.alto-contraste .notas legend{color:#ff0}
     </div>
   </main>
 
+  <dialog id="dlgFoto" aria-label="Foto ampliada">
+    <img id="imgFoto" alt="Foto ampliada da denúncia" />
+    <form method="dialog"><button type="submit">Fechar</button></form>
+  </dialog>
+
   <div vw class="enabled">
     <div vw-access-button class="active"></div>
     <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
@@ -270,7 +296,7 @@ body.alto-contraste .notas legend{color:#ff0}
 
   <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDoc, getDocs, collection, writeBatch, addDoc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocs, collection, writeBatch, addDoc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const firebaseConfig = {
@@ -389,7 +415,7 @@ $('formLogin').addEventListener('submit', async (e) => {
   catch (err) { $('e-login').textContent = 'E-mail ou senha incorretos.'; }
 });
 $('sair').onclick = () => signOut(auth);
-$('filtro').addEventListener('input', tabela);
+['filtro', 'fStatus', 'fPrior', 'ordem'].forEach((i) => $(i).addEventListener('input', tabela));
 function atualizarAdmin() { $('formLogin').hidden = logado; $('painel').hidden = !logado; if (logado && location.hash === '#admin') desenhar(); }
 
 async function desenhar() {
@@ -397,10 +423,19 @@ async function desenhar() {
     const [a, s, f] = await Promise.all([getDocs(query(collection(db, 'denuncias'), orderBy('data', 'desc'))), getDocs(collection(db, 'status')), getDocs(collection(db, 'feedbacks'))]);
     const st = {}; s.forEach((x) => { st[x.id] = x.data().status; });
     lista = a.docs.map((x) => ({ ...x.data(), status: st[x.id] || STATUS[0] }));
-    fbs = f.docs.map((x) => x.data()).sort((p, q) => q.data.localeCompare(p.data));
+    fbs = f.docs.map((x) => ({ id: x.id, ...x.data() })).sort((p, q) => q.data.localeCompare(p.data));
     $('erroPainel').textContent = '';
   } catch (err) { console.error(err); $('erroPainel').textContent = 'Não foi possível carregar os dados. Confirme se você entrou com a conta do responsável.'; return; }
-  grafico(); tabela(); avaliacoes();
+  cards(); grafico(); tabela(); avaliacoes();
+}
+const PRIOR = ['Alta', 'Média', 'Baixa'], peso = { 'Alta': 0, 'Média': 1, 'Baixa': 2 };
+const prior = (d) => d.prioridade || 'Média';
+const diasAberta = (d) => Math.max(0, Math.floor((Date.now() - new Date(d.data)) / 864e5));
+function cards() {
+  const c = $('cards'); c.replaceChildren();
+  const abertas = lista.filter((d) => d.status !== 'Resolvida');
+  const itens = [['Total', lista.length]].concat(STATUS.map((s) => [s, lista.filter((d) => d.status === s).length]), [['Prioridade alta em aberto', abertas.filter((d) => prior(d) === 'Alta').length]]);
+  itens.forEach(([t, n]) => { const x = el('div', undefined, 'card'); x.append(el('strong', String(n)), el('span', t)); c.append(x); });
 }
 function grafico() {
   const g = $('grafico'); g.replaceChildren();
@@ -412,18 +447,43 @@ function grafico() {
   itens.forEach((i) => { const l = el('div', undefined, 'barra-linha'), b = el('div', undefined, 'barra'); b.style.width = (i.n / max * 100) + '%'; l.append(el('span', i.nome, 'barra-nome'), b, el('span', String(i.n), 'barra-num')); g.append(l); });
 }
 function tabela() {
-  const filtro = $('filtro').value.trim().toLowerCase(), tb = $('tabela'); tb.replaceChildren();
-  lista.filter((d) => d.bairro.toLowerCase().includes(filtro)).forEach((d) => {
-    const tr = el('tr');
-    tr.append(el('td', d.protocolo), el('td', fmtData(d.data)), el('td', `${d.bairro} – ${d.rua}, Qd ${d.quadra}, nº ${d.numero}`), el('td', `${d.detalhes} (há ${d.dias} dia(s); mídia: ${d.midia})`));
-    const tdF = el('td'); if (d.foto) { const im = el('img'); im.src = d.foto; im.alt = 'Foto enviada na denúncia ' + d.protocolo; tdF.append(im); } else tdF.textContent = '—';
+  const fb = $('filtro').value.trim().toLowerCase(), fs = $('fStatus').value, fp = $('fPrior').value, tb = $('tabela'); tb.replaceChildren();
+  const ordens = {
+    antigas: (a, b) => a.data.localeCompare(b.data),
+    recentes: (a, b) => b.data.localeCompare(a.data),
+    prior: (a, b) => ((a.status === 'Resolvida') - (b.status === 'Resolvida')) || (peso[prior(a)] - peso[prior(b)]) || a.data.localeCompare(b.data)
+  };
+  lista.filter((d) => d.bairro.toLowerCase().includes(fb) && (!fs || d.status === fs) && (!fp || prior(d) === fp)).sort(ordens[$('ordem').value]).forEach((d) => {
+    const tr = el('tr'); if (prior(d) === 'Alta' && d.status !== 'Resolvida') tr.className = 'urgente';
+    const tdP = el('td'); tdP.append(el('strong', d.protocolo), el('br'), el('span', fmtData(d.data)));
+    if (d.status !== 'Resolvida') tdP.append(el('br'), el('span', `Aberta há ${diasAberta(d)} dia(s)`));
+    tr.append(tdP, el('td', `${d.bairro} – ${d.rua}, Qd ${d.quadra}, nº ${d.numero}`), el('td', `${d.detalhes} (há ${d.dias} dia(s) segundo o morador; mídia: ${d.midia})`));
+    const tdF = el('td');
+    if (d.foto) { const bt = el('button', undefined, 'foto-btn'), im = el('img'); bt.type = 'button'; bt.setAttribute('aria-label', 'Ampliar foto da denúncia ' + d.protocolo); im.src = d.foto; im.alt = ''; bt.append(im); bt.onclick = () => { $('imgFoto').src = d.foto; $('dlgFoto').showModal(); }; tdF.append(bt); } else tdF.textContent = '—';
     const tdM = el('td'), url = linkMapa(d);
     if (url) { const a = el('a', 'Ver mapa'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; tdM.append(a); } else tdM.textContent = '—';
+    const tdPr = el('td'), sp = el('select');
+    sp.setAttribute('aria-label', 'Prioridade da denúncia ' + d.protocolo);
+    PRIOR.forEach((p) => { const o = el('option', p); o.value = p; if (p === prior(d)) o.selected = true; sp.append(o); });
+    sp.onchange = async () => { try { await updateDoc(doc(db, 'denuncias', d.protocolo), { prioridade: sp.value }); d.prioridade = sp.value; cards(); } catch (err) { console.error(err); alert('Não foi possível alterar a prioridade.'); sp.value = prior(d); } };
+    tdPr.append(sp);
     const tdS = el('td'), sel = el('select');
     sel.setAttribute('aria-label', 'Status da denúncia ' + d.protocolo);
     STATUS.forEach((s) => { const o = el('option', s); o.value = s; if (s === d.status) o.selected = true; sel.append(o); });
-    sel.onchange = async () => { try { await updateDoc(doc(db, 'status', d.protocolo), { status: sel.value }); d.status = sel.value; } catch (err) { console.error(err); alert('Não foi possível alterar o status.'); sel.value = d.status; } };
-    tdS.append(sel); tr.append(tdF, tdM, tdS); tb.append(tr);
+    sel.onchange = async () => { try { await updateDoc(doc(db, 'status', d.protocolo), { status: sel.value }); d.status = sel.value; cards(); } catch (err) { console.error(err); alert('Não foi possível alterar o status.'); sel.value = d.status; } };
+    tdS.append(sel);
+    const tdO = el('td'), ob = el('textarea');
+    ob.rows = 3; ob.maxLength = 500; ob.value = d.obs || ''; ob.setAttribute('aria-label', 'Observação interna da denúncia ' + d.protocolo); ob.placeholder = 'Anotação interna...';
+    ob.onchange = async () => { try { await updateDoc(doc(db, 'denuncias', d.protocolo), { obs: ob.value.trim() }); d.obs = ob.value.trim(); } catch (err) { console.error(err); alert('Não foi possível salvar a observação.'); } };
+    tdO.append(ob);
+    const tdA = el('td'), ex = el('button', 'Excluir', 'perigo'); ex.type = 'button';
+    ex.onclick = async () => {
+      if (!confirm('Excluir a denúncia ' + d.protocolo + '? Essa ação não pode ser desfeita.')) return;
+      try { await deleteDoc(doc(db, 'denuncias', d.protocolo)); await deleteDoc(doc(db, 'status', d.protocolo)); lista = lista.filter((x) => x.protocolo !== d.protocolo); cards(); grafico(); tabela(); }
+      catch (err) { console.error(err); alert('Não foi possível excluir. Confira se as regras do Firebase foram atualizadas.'); }
+    };
+    tdA.append(ex);
+    tr.append(tdF, tdM, tdPr, tdS, tdO, tdA); tb.append(tr);
   });
 }
 function avaliacoes() {
@@ -431,12 +491,17 @@ function avaliacoes() {
   if (!fbs.length) { $('mediaFb').textContent = 'Nenhuma avaliação ainda.'; return; }
   const media = fbs.reduce((t, f) => t + f.nota, 0) / fbs.length;
   $('mediaFb').textContent = `Nota média: ${media.toFixed(1)} de 5 (${fbs.length} avaliação(ões))`;
-  fbs.forEach((f) => ul.append(el('li', `${'★'.repeat(f.nota)} (${f.nota}) ${f.nome ? '– ' + f.nome + ' ' : ''}${f.comentario ? '– ' + f.comentario + ' ' : ''}[${fmtData(f.data)}]`)));
+  fbs.forEach((f) => {
+    const li = el('li', `${'★'.repeat(f.nota)} (${f.nota}) ${f.nome ? '– ' + f.nome + ' ' : ''}${f.comentario ? '– ' + f.comentario + ' ' : ''}[${fmtData(f.data)}] `);
+    const b = el('button', 'Excluir', 'perigo'); b.type = 'button';
+    b.onclick = async () => { if (!confirm('Excluir esta avaliação?')) return; try { await deleteDoc(doc(db, 'feedbacks', f.id)); fbs = fbs.filter((x) => x.id !== f.id); avaliacoes(); } catch (err) { console.error(err); alert('Não foi possível excluir.'); } };
+    li.append(b); ul.append(li);
+  });
 }
 $('exportar').onclick = () => {
-  const cab = ['protocolo', 'data', 'nome', 'bairro', 'rua', 'quadra', 'numero', 'dias', 'detalhes', 'lat', 'lng', 'status'];
+  const cab = ['protocolo', 'data', 'nome', 'bairro', 'rua', 'quadra', 'numero', 'dias', 'detalhes', 'lat', 'lng', 'prioridade', 'status', 'obs'];
   const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const csv = [cab.join(',')].concat(lista.map((d) => cab.map((c) => q(d[c])).join(','))).join('\n');
+  const csv = [cab.join(',')].concat(lista.map((d) => cab.map((c) => q(c === 'prioridade' ? prior(d) : d[c])).join(','))).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
   a.download = 'denuncias.csv'; a.click();
