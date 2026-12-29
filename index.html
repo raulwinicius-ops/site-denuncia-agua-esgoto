@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Plataforma de Denúncia Cidadã – Água e Esgoto</title>
+  <meta name="theme-color" content="#0b4f6c" />
+  <title>Plataforma Cidadã – Serviços de Água e Esgoto</title>
   <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--azul:#0b4f6c;--aqua:#14879a;--claro:#eaf6f8;--laranja:#c75b00;--texto:#1b2a33;--borda:#c9dde2}
@@ -96,6 +97,29 @@ dialog{border:none;border-radius:14px;padding:1rem;max-width:95vw}dialog img{max
 body.alto-contraste .card,body.alto-contraste tr.urgente,body.alto-contraste dialog{background:#000;color:#fff;border:2px solid #fff}
 body.alto-contraste button.perigo{background:#000;color:#ff8a8a;border:2px solid #ff8a8a}
 body.alto-contraste h3{color:#ff0}body.alto-contraste .card strong{color:#ff0}
+button{min-height:44px;touch-action:manipulation}
+input,select,textarea{min-height:48px}
+input[type=radio]{min-height:0}
+input[type=date],input[type=month]{width:100%;padding:.75rem;border:1.5px solid #9db8bf;border-radius:10px;background:#fff;font-size:1rem;font-family:inherit;color:var(--texto)}
+.form-group select{width:100%}
+.tipos-wrap{border:none;margin-bottom:1rem}.tipos-wrap legend{font-weight:700;color:var(--azul);margin-bottom:.5rem;font-size:1.05rem}
+.tipos{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+.tile-in{position:absolute;opacity:0;width:1px;height:1px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;min-height:88px;padding:.6rem;border:2px solid var(--borda);border-radius:14px;background:#fff;text-align:center;font-weight:600;color:var(--texto);margin:0;cursor:pointer;touch-action:manipulation}
+.tile-ico{font-size:1.8rem}
+.tile-in:checked+.tile{border-color:var(--azul);background:var(--claro);box-shadow:0 0 0 2px var(--azul)}
+.tile-in:focus-visible+.tile{outline:3px solid var(--laranja);outline-offset:2px}
+@media(min-width:640px){.tipos{grid-template-columns:repeat(4,1fr)}}
+#blocoTipo:not(:empty){background:var(--claro);border-radius:12px;padding:1rem 1rem .1rem;margin-bottom:1.2rem}
+.enviar-fixo{position:sticky;bottom:0;margin:0 -1.5rem -1.5rem;padding:.8rem 1.5rem calc(.8rem + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(255,255,255,0),#fff 35%);border-radius:0 0 16px 16px}
+.enviar-fixo button{width:100%;background:var(--laranja)}.enviar-fixo button:hover{background:#9c4600}
+@media(max-width:600px){form#formDenuncia,.consulta,#formLogin{padding:1rem}.enviar-fixo{margin:0 -1rem -1rem;padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom,0px))}}
+body.alto-contraste .tile{background:#000;color:#fff;border-color:#fff}
+body.alto-contraste .tile-in:checked+.tile{border-color:#ff0;box-shadow:0 0 0 2px #ff0}
+body.alto-contraste #blocoTipo:not(:empty){background:#000;border:2px solid #fff}
+body.alto-contraste .enviar-fixo{background:#000}
+body.alto-contraste .enviar-fixo button{background:#ff0;color:#000}
+body.alto-contraste input[type=date],body.alto-contraste input[type=month]{background:#000;color:#fff;border:2px solid #fff}
 </style>
 </head>
 <body>
@@ -110,13 +134,13 @@ body.alto-contraste h3{color:#ff0}body.alto-contraste .card strong{color:#ff0}
   <main class="container" id="viewSite">
     <header class="hero">
       <svg class="gota" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4C32 4 12 28 12 41a20 20 0 0 0 40 0C52 28 32 4 32 4z" fill="#fff"/><path d="M24 42a8 8 0 0 0 8 8" stroke="#14879a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
-      <h1>Denuncie problemas de água e esgoto</h1>
-      <p>Viu um vazamento ou esgoto a céu aberto? Conte aqui, receba um protocolo e acompanhe a solução.</p>
+      <h1>Relate problemas de água e esgoto</h1>
+      <p>Vazamento, falta de água, caminhão-pipa que não chegou, esgoto... Conte aqui, receba um protocolo e acompanhe a solução.</p>
       <svg viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C100 10 200 70 300 40S500 10 600 40 750 60 800 35V90H0z" fill="#fff" opacity=".35"/><path d="M0 60C120 30 230 85 350 55S560 30 680 58 770 70 800 55V90H0z" fill="#eaf6f8"/></svg>
     </header>
 
     <ol class="passos" aria-label="Como funciona">
-      <li><span class="n">1</span><strong>Denuncie</strong><span class="t">Preencha o endereço e anexe uma foto.</span></li>
+      <li><span class="n">1</span><strong>Escolha o problema</strong><span class="t">Responda poucas perguntas sobre o seu caso.</span></li>
       <li><span class="n">2</span><strong>Guarde o protocolo</strong><span class="t">Você recebe um número de acompanhamento.</span></li>
       <li><span class="n">3</span><strong>Acompanhe</strong><span class="t">Veja se a equipe já está resolvendo.</span></li>
     </ol>
@@ -128,11 +152,12 @@ body.alto-contraste h3{color:#ff0}body.alto-contraste .card strong{color:#ff0}
         <span class="erro" id="e-nome" role="alert"></span>
       </div>
 
-      <div class="form-group">
-        <label for="dias">Há quantos dias ocorre o problema?</label>
-        <input type="number" id="dias" name="dias" min="0" inputmode="numeric" required aria-describedby="e-dias" />
-        <span class="erro" id="e-dias" role="alert"></span>
-      </div>
+      <fieldset class="tipos-wrap">
+        <legend>Qual é o problema?</legend>
+        <div class="tipos" id="tipos"></div>
+        <span class="erro" id="e-tipo" role="alert"></span>
+      </fieldset>
+      <div id="blocoTipo" aria-live="polite"></div>
 
       <fieldset class="form-endereco">
         <legend>📍 Endereço do problema</legend>
@@ -166,14 +191,8 @@ body.alto-contraste h3{color:#ff0}body.alto-contraste .card strong{color:#ff0}
         <span class="erro" id="e-detalhes" role="alert"></span>
       </div>
 
-      <div class="form-group">
-        <label for="midia">Anexe uma foto ou vídeo do problema:</label>
-        <input type="file" id="midia" name="midia" accept="image/*,video/*" required aria-describedby="e-midia" />
-        <span class="erro" id="e-midia" role="alert"></span>
-      </div>
-
       <p class="ajuda">🔒 Seus dados pessoais só são vistos pelo órgão responsável.</p>
-      <button type="submit">📤 Enviar denúncia</button>
+      <div class="enviar-fixo"><button type="submit">📤 Enviar relato</button></div>
     </form>
 
     <div id="mensagem" class="mensagem-escondida" role="status" aria-live="polite" tabindex="-1"></div>
@@ -245,7 +264,9 @@ body.alto-contraste h3{color:#ff0}body.alto-contraste .card strong{color:#ff0}
       <section aria-labelledby="tResumo">
         <h2 id="tResumo">Resumo</h2>
         <div id="cards" class="cards"></div>
-        <h3>Denúncias por bairro</h3>
+        <h3>Por tipo de problema</h3>
+        <div id="graficoTipo"></div>
+        <h3>Por bairro</h3>
         <div id="grafico"></div>
       </section>
 
@@ -253,6 +274,7 @@ body.alto-contraste h3{color:#ff0}body.alto-contraste .card strong{color:#ff0}
         <h2 id="tLista">Todas as denúncias</h2>
         <div class="filtros">
           <div class="form-group"><label for="filtro">Bairro:</label><input type="text" id="filtro" placeholder="Digite o bairro" /></div>
+          <div class="form-group"><label for="fTipo">Tipo:</label><select id="fTipo"></select></div>
           <div class="form-group"><label for="fStatus">Situação:</label>
             <select id="fStatus"><option value="">Todas</option><option>Recebida</option><option>Em análise</option><option>Equipe a caminho</option><option>Resolvida</option></select></div>
           <div class="form-group"><label for="fPrior">Prioridade:</label>
@@ -328,6 +350,41 @@ const novoProtocolo = () => 'AG-' + new Date().getFullYear() + '-' + String(Math
   c.onclick = () => { const on = document.body.classList.toggle('alto-contraste'); c.setAttribute('aria-pressed', on); try { localStorage.setItem('contraste', on ? '1' : '0'); } catch (e) {} };
 })();
 
+/* ===== Tipos de problema ===== */
+const DIAS = (r) => ({ id: 'dias', t: 'number', r, req: true });
+const FOTO = (r) => ({ id: 'foto', t: 'file', r });
+const TIPOS = {
+  'Vazamento': { i: '💧', c: [DIAS('Há quantos dias está vazando?'), { id: 'onde', t: 'select', r: 'Onde é o vazamento?', o: ['Na rua ou calçada', 'No cavalete (hidrômetro)', 'Rede de distribuição', 'Não sei'], req: true }, FOTO('Foto do vazamento (opcional)')] },
+  'Falta de água': { i: '🚱', c: [DIAS('Há quantos dias está sem água?'), { id: 'afeta', t: 'select', r: 'Quem está sem água?', o: ['Só a minha casa', 'Algumas casas da rua', 'A rua toda', 'O bairro todo'], req: true }, { id: 'caixa', t: 'select', r: 'Você tem caixa d’água?', o: ['Sim, está vazia', 'Sim, ainda tem água', 'Não tenho'], req: true }] },
+  'Caminhão-pipa': { i: '🚚', c: [{ id: 'previsto', t: 'date', r: 'Data em que o caminhão era esperado', req: true }, { id: 'familias', t: 'number', r: 'Quantas famílias aguardam?', req: true }, DIAS('Há quantos dias sem abastecimento?')] },
+  'Esgoto': { i: '🚽', c: [{ id: 'onde', t: 'select', r: 'Onde está o esgoto?', o: ['Na rua (céu aberto)', 'Na calçada ou quintal', 'Voltando para dentro de casa', 'Bueiro entupido'], req: true }, { id: 'cheiro', t: 'select', r: 'Tem mau cheiro?', o: ['Forte', 'Leve', 'Sem cheiro'], req: true }, DIAS('Há quantos dias acontece?'), FOTO('Foto do problema (opcional)')] },
+  'Religação ou corte': { i: '🔌', c: [{ id: 'motivo', t: 'select', r: 'Qual é a situação?', o: ['Corte sem aviso', 'Corte com a conta paga', 'Pedi religação e não foi feita', 'Outra situação'], req: true }, DIAS('Há quantos dias está sem o serviço?')] },
+  'Qualidade da água': { i: '🧪', c: [{ id: 'aparencia', t: 'select', r: 'O que você notou?', o: ['Água turva ou barrenta', 'Cor amarelada ou avermelhada', 'Mau cheiro', 'Gosto estranho', 'Outro'], req: true }, DIAS('Há quantos dias você nota isso?'), FOTO('Foto da água (opcional)')] },
+  'Cobrança incorreta': { i: '🧾', c: [{ id: 'valor', t: 'number', r: 'Valor cobrado (R$)', req: true }, { id: 'mes', t: 'month', r: 'Mês da conta', req: true }, { id: 'habitual', t: 'number', r: 'Valor que você costuma pagar (R$)' }] },
+  'Outro': { i: '❓', c: [{ id: 'dias', t: 'number', r: 'Há quantos dias acontece? (opcional)' }, FOTO('Foto (opcional)')] }
+};
+const ROTULOS = { onde: 'Local', cheiro: 'Mau cheiro', afeta: 'Afetados', caixa: 'Caixa d’água', previsto: 'Data esperada', familias: 'Famílias', motivo: 'Situação', aparencia: 'Aparência', valor: 'Valor cobrado (R$)', mes: 'Mês da conta', habitual: 'Valor habitual (R$)' };
+let tipoAtual = null;
+Object.keys(TIPOS).forEach((nome, n) => {
+  const inp = el('input', undefined, 'tile-in'); inp.type = 'radio'; inp.name = 'tipo'; inp.value = nome; inp.id = 'tipo' + n;
+  const lb = el('label', undefined, 'tile'); lb.htmlFor = 'tipo' + n; lb.append(el('span', TIPOS[nome].i, 'tile-ico'), el('span', nome));
+  inp.onchange = () => montar(nome);
+  $('tipos').append(inp, lb);
+});
+function montar(nome) {
+  tipoAtual = nome; $('e-tipo').textContent = '';
+  const b = $('blocoTipo'); b.replaceChildren();
+  TIPOS[nome].c.forEach((c) => {
+    const id = 'x-' + c.id, g = el('div', undefined, 'form-group'), lb = el('label', c.r); lb.htmlFor = id;
+    let f;
+    if (c.t === 'select') { f = el('select'); const o0 = el('option', 'Selecione...'); o0.value = ''; f.append(o0); c.o.forEach((o) => { const op = el('option', o); op.value = o; f.append(op); }); }
+    else { f = el('input'); f.type = c.t; if (c.t === 'number') { f.min = 0; f.step = 'any'; f.inputMode = 'decimal'; } if (c.t === 'file') f.accept = 'image/*'; }
+    f.id = id; f.setAttribute('aria-describedby', 'e-' + id);
+    const er = el('span', undefined, 'erro'); er.id = 'e-' + id; er.setAttribute('role', 'alert');
+    g.append(lb, f, er); b.append(g);
+  });
+}
+
 /* ===== Denúncia ===== */
 const form = $('formDenuncia'), mensagem = $('mensagem');
 let coords = null;
@@ -339,7 +396,7 @@ $('btnLocal').onclick = () => {
     (p) => { coords = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }; st.textContent = '✅ Localização registrada.'; },
     () => { st.textContent = 'Não foi possível obter a localização. Você pode continuar só com o endereço.'; });
 };
-const campos = { nome: 'Informe seu nome completo.', dias: 'Informe há quantos dias o problema ocorre (0 ou mais).', bairro: 'Informe o bairro.', rua: 'Informe a rua.', quadra: 'Informe a quadra.', numero: 'Informe o número da casa.', detalhes: 'Descreva o problema.', midia: 'Anexe uma foto ou vídeo.' };
+const campos = { nome: 'Informe seu nome completo.', bairro: 'Informe o bairro.', rua: 'Informe a rua.', quadra: 'Informe a quadra.', numero: 'Informe o número da casa.', detalhes: 'Descreva o problema.' };
 function reduzir(file) {
   return new Promise((res) => {
     const img = new Image(), u = URL.createObjectURL(file);
@@ -353,18 +410,25 @@ function aviso(cls, ...filhos) { mensagem.className = cls; mensagem.replaceChild
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   let primeiro = null;
-  for (const id in campos) {
-    const c = $(id), ok = c.value.trim() !== '' && (id !== 'dias' || Number(c.value) >= 0);
-    $('e-' + id).textContent = ok ? '' : campos[id]; c.setAttribute('aria-invalid', !ok);
-    if (!ok && !primeiro) primeiro = c;
-  }
+  const marca = (id, ok, msg) => { const c = $(id); $('e-' + id).textContent = ok ? '' : msg; c.setAttribute('aria-invalid', !ok); if (!ok && !primeiro) primeiro = c; };
+  if (!tipoAtual) { $('e-tipo').textContent = 'Escolha o tipo de problema.'; primeiro = document.querySelector('input[name=tipo]'); }
+  else TIPOS[tipoAtual].c.forEach((c) => { if (c.req) { const f = $('x-' + c.id); marca('x-' + c.id, f.value.trim() !== '' && (c.t !== 'number' || Number(f.value) >= 0), 'Preencha este campo.'); } });
+  for (const id in campos) marca(id, $(id).value.trim() !== '', campos[id]);
   if (primeiro) { primeiro.focus(); return; }
   const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
-  aviso('mensagem-sucesso', el('span', 'Enviando sua denúncia...'));
-  const arq = $('midia').files[0];
-  const d = { nome: $('nome').value.trim(), dias: Number($('dias').value), bairro: $('bairro').value.trim(), rua: $('rua').value.trim(), quadra: $('quadra').value.trim(), numero: $('numero').value.trim(), detalhes: $('detalhes').value.trim(), midia: arq.name.slice(0, 200), data: new Date().toISOString() };
+  aviso('mensagem-sucesso', el('span', 'Enviando seu relato...'));
+  const d = { nome: $('nome').value.trim(), tipo: tipoAtual, bairro: $('bairro').value.trim(), rua: $('rua').value.trim(), quadra: $('quadra').value.trim(), numero: $('numero').value.trim(), detalhes: $('detalhes').value.trim(), data: new Date().toISOString() };
+  const extras = {}; let arq = null;
+  TIPOS[tipoAtual].c.forEach((c) => {
+    const f = $('x-' + c.id);
+    if (c.t === 'file') { arq = f.files[0] || null; return; }
+    if (f.value.trim() === '') return;
+    const v = c.t === 'number' ? Number(f.value) : f.value;
+    if (c.id === 'dias') d.dias = v; else extras[c.id] = v;
+  });
+  if (Object.keys(extras).length) d.extras = extras;
   if (coords) { d.lat = coords.lat; d.lng = coords.lng; }
-  if (arq.type.startsWith('image/')) { const f = await reduzir(arq); if (f) d.foto = f; }
+  if (arq) { d.midia = arq.name.slice(0, 200); if (arq.type.startsWith('image/')) { const f = await reduzir(arq); if (f) d.foto = f; } }
   let protocolo = null;
   for (let t = 0; t < 3 && !protocolo; t++) {
     const p = novoProtocolo(), b = writeBatch(db);
@@ -374,8 +438,8 @@ form.addEventListener('submit', async (e) => {
   }
   btn.disabled = false;
   if (!protocolo) { aviso('mensagem-erro', el('span', 'Não foi possível enviar agora. Verifique a internet e tente de novo.')); return; }
-  aviso('mensagem-sucesso', el('span', '✅ Denúncia registrada com sucesso!'), el('br'), el('span', 'Guarde seu protocolo: '), el('strong', protocolo, 'protocolo-num'), el('br'), el('span', 'Use-o em "Acompanhar denúncia" para ver o andamento.'));
-  form.reset(); coords = null;
+  aviso('mensagem-sucesso', el('span', '✅ Relato registrado com sucesso!'), el('br'), el('span', 'Guarde seu protocolo: '), el('strong', protocolo, 'protocolo-num'), el('br'), el('span', 'Use-o em "Acompanhar denúncia" para ver o andamento.'));
+  form.reset(); coords = null; tipoAtual = null; $('blocoTipo').replaceChildren();
   $('localStatus').textContent = 'A localização é opcional e ajuda a equipe a encontrar o problema.';
 });
 
@@ -415,7 +479,9 @@ $('formLogin').addEventListener('submit', async (e) => {
   catch (err) { $('e-login').textContent = 'E-mail ou senha incorretos.'; }
 });
 $('sair').onclick = () => signOut(auth);
-['filtro', 'fStatus', 'fPrior', 'ordem'].forEach((i) => $(i).addEventListener('input', tabela));
+const tipoDe = (d) => d.tipo || 'Não informado';
+['', ...Object.keys(TIPOS), 'Não informado'].forEach((t) => { const o = el('option', t || 'Todos'); o.value = t; $('fTipo').append(o); });
+['filtro', 'fTipo', 'fStatus', 'fPrior', 'ordem'].forEach((i) => $(i).addEventListener('input', tabela));
 function atualizarAdmin() { $('formLogin').hidden = logado; $('painel').hidden = !logado; if (logado && location.hash === '#admin') desenhar(); }
 
 async function desenhar() {
@@ -437,27 +503,31 @@ function cards() {
   const itens = [['Total', lista.length]].concat(STATUS.map((s) => [s, lista.filter((d) => d.status === s).length]), [['Prioridade alta em aberto', abertas.filter((d) => prior(d) === 'Alta').length]]);
   itens.forEach(([t, n]) => { const x = el('div', undefined, 'card'); x.append(el('strong', String(n)), el('span', t)); c.append(x); });
 }
-function grafico() {
-  const g = $('grafico'); g.replaceChildren();
+function barras(box, chave) {
+  box.replaceChildren();
   const cont = {};
-  lista.forEach((d) => { const b = d.bairro.toLowerCase(); cont[b] = cont[b] || { nome: d.bairro, n: 0 }; cont[b].n++; });
+  lista.forEach((d) => { const k = chave(d), kk = k.toLowerCase(); cont[kk] = cont[kk] || { nome: k, n: 0 }; cont[kk].n++; });
   const itens = Object.values(cont).sort((a, b) => b.n - a.n);
-  if (!itens.length) g.append(el('p', 'Nenhuma denúncia registrada ainda.'));
+  if (!itens.length) box.append(el('p', 'Nenhum registro ainda.'));
   const max = itens.length ? itens[0].n : 1;
-  itens.forEach((i) => { const l = el('div', undefined, 'barra-linha'), b = el('div', undefined, 'barra'); b.style.width = (i.n / max * 100) + '%'; l.append(el('span', i.nome, 'barra-nome'), b, el('span', String(i.n), 'barra-num')); g.append(l); });
+  itens.forEach((i) => { const l = el('div', undefined, 'barra-linha'), b = el('div', undefined, 'barra'); b.style.width = (i.n / max * 100) + '%'; l.append(el('span', i.nome, 'barra-nome'), b, el('span', String(i.n), 'barra-num')); box.append(l); });
 }
+function grafico() { barras($('graficoTipo'), tipoDe); barras($('grafico'), (d) => d.bairro); }
 function tabela() {
-  const fb = $('filtro').value.trim().toLowerCase(), fs = $('fStatus').value, fp = $('fPrior').value, tb = $('tabela'); tb.replaceChildren();
+  const fb = $('filtro').value.trim().toLowerCase(), ft = $('fTipo').value, fs = $('fStatus').value, fp = $('fPrior').value, tb = $('tabela'); tb.replaceChildren();
   const ordens = {
     antigas: (a, b) => a.data.localeCompare(b.data),
     recentes: (a, b) => b.data.localeCompare(a.data),
     prior: (a, b) => ((a.status === 'Resolvida') - (b.status === 'Resolvida')) || (peso[prior(a)] - peso[prior(b)]) || a.data.localeCompare(b.data)
   };
-  lista.filter((d) => d.bairro.toLowerCase().includes(fb) && (!fs || d.status === fs) && (!fp || prior(d) === fp)).sort(ordens[$('ordem').value]).forEach((d) => {
+  lista.filter((d) => d.bairro.toLowerCase().includes(fb) && (!ft || tipoDe(d) === ft) && (!fs || d.status === fs) && (!fp || prior(d) === fp)).sort(ordens[$('ordem').value]).forEach((d) => {
     const tr = el('tr'); if (prior(d) === 'Alta' && d.status !== 'Resolvida') tr.className = 'urgente';
     const tdP = el('td'); tdP.append(el('strong', d.protocolo), el('br'), el('span', fmtData(d.data)));
     if (d.status !== 'Resolvida') tdP.append(el('br'), el('span', `Aberta há ${diasAberta(d)} dia(s)`));
-    tr.append(tdP, el('td', `${d.bairro} – ${d.rua}, Qd ${d.quadra}, nº ${d.numero}`), el('td', `${d.detalhes} (há ${d.dias} dia(s) segundo o morador; mídia: ${d.midia})`));
+    const tdPb = el('td'), info = Object.entries(d.extras || {}).map(([k, v]) => `${ROTULOS[k] || k}: ${v}`);
+    if (d.dias != null) info.unshift(`Dias: ${d.dias}`);
+    tdPb.append(el('strong', tipoDe(d)), el('br'), el('span', d.detalhes)); if (info.length) tdPb.append(el('br'), el('small', info.join(' · ')));
+    tr.append(tdP, el('td', `${d.bairro} – ${d.rua}, Qd ${d.quadra}, nº ${d.numero}`), tdPb);
     const tdF = el('td');
     if (d.foto) { const bt = el('button', undefined, 'foto-btn'), im = el('img'); bt.type = 'button'; bt.setAttribute('aria-label', 'Ampliar foto da denúncia ' + d.protocolo); im.src = d.foto; im.alt = ''; bt.append(im); bt.onclick = () => { $('imgFoto').src = d.foto; $('dlgFoto').showModal(); }; tdF.append(bt); } else tdF.textContent = '—';
     const tdM = el('td'), url = linkMapa(d);
@@ -499,9 +569,9 @@ function avaliacoes() {
   });
 }
 $('exportar').onclick = () => {
-  const cab = ['protocolo', 'data', 'nome', 'bairro', 'rua', 'quadra', 'numero', 'dias', 'detalhes', 'lat', 'lng', 'prioridade', 'status', 'obs'];
+  const cab = ['protocolo', 'data', 'nome', 'tipo', 'extras', 'bairro', 'rua', 'quadra', 'numero', 'dias', 'detalhes', 'lat', 'lng', 'prioridade', 'status', 'obs'];
   const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const csv = [cab.join(',')].concat(lista.map((d) => cab.map((c) => q(c === 'prioridade' ? prior(d) : d[c])).join(','))).join('\n');
+  const csv = [cab.join(',')].concat(lista.map((d) => cab.map((c) => q(c === 'prioridade' ? prior(d) : c === 'tipo' ? tipoDe(d) : c === 'extras' ? JSON.stringify(d.extras || {}) : d[c])).join(','))).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
   a.download = 'denuncias.csv'; a.click();
