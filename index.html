@@ -162,6 +162,11 @@ body.alto-contraste input[type=date],body.alto-contraste input[type=month]{backg
       <fieldset class="form-endereco">
         <legend>📍 Endereço do problema</legend>
         <div class="form-group">
+          <label for="cep">CEP:</label>
+          <input type="text" id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required aria-describedby="e-cep" />
+          <span class="erro" id="e-cep" role="alert"></span>
+        </div>
+        <div class="form-group">
           <label for="bairro">Bairro:</label>
           <input type="text" id="bairro" name="bairro" required aria-describedby="e-bairro" />
           <span class="erro" id="e-bairro" role="alert"></span>
@@ -181,8 +186,6 @@ body.alto-contraste input[type=date],body.alto-contraste input[type=month]{backg
           <input type="text" id="numero" name="numero" required aria-describedby="e-numero" />
           <span class="erro" id="e-numero" role="alert"></span>
         </div>
-        <button type="button" id="btnLocal" class="secundario">📌 Usar minha localização atual</button>
-        <p id="localStatus" class="ajuda" aria-live="polite">A localização é opcional e ajuda a equipe a encontrar o problema.</p>
       </fieldset>
 
       <div class="form-group">
@@ -287,7 +290,7 @@ body.alto-contraste input[type=date],body.alto-contraste input[type=month]{backg
             <caption class="so-leitor">Lista de denúncias registradas</caption>
             <thead><tr>
               <th scope="col">Protocolo / Data</th><th scope="col">Endereço</th><th scope="col">Problema</th>
-              <th scope="col">Foto</th><th scope="col">Mapa</th><th scope="col">Prioridade</th><th scope="col">Status</th>
+              <th scope="col">Foto</th><th scope="col">Prioridade</th><th scope="col">Status</th>
               <th scope="col">Observação interna</th><th scope="col">Ações</th>
             </tr></thead>
             <tbody id="tabela"></tbody>
@@ -334,7 +337,6 @@ const STATUS = ['Recebida', 'Em análise', 'Equipe a caminho', 'Resolvida'];
 const $ = (id) => document.getElementById(id);
 function el(tag, texto, cls) { const e = document.createElement(tag); if (texto !== undefined) e.textContent = texto; if (cls) e.className = cls; return e; }
 const fmtData = (iso) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-const linkMapa = (d) => d.lat ? `https://www.openstreetmap.org/?mlat=${d.lat}&mlon=${d.lng}#map=18/${d.lat}/${d.lng}` : null;
 const novoProtocolo = () => 'AG-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random() * 1e8)).padStart(8, '0');
 
 /* ===== Acessibilidade ===== */
@@ -358,12 +360,10 @@ const TIPOS = {
   'Falta de água': { i: '🚱', c: [DIAS('Há quantos dias está sem água?'), { id: 'afeta', t: 'select', r: 'Quem está sem água?', o: ['Só a minha casa', 'Algumas casas da rua', 'A rua toda', 'O bairro todo'], req: true }, { id: 'caixa', t: 'select', r: 'Você tem caixa d’água?', o: ['Sim, está vazia', 'Sim, ainda tem água', 'Não tenho'], req: true }] },
   'Caminhão-pipa': { i: '🚚', c: [{ id: 'previsto', t: 'date', r: 'Data em que o caminhão era esperado', req: true }, { id: 'familias', t: 'number', r: 'Quantas famílias aguardam?', req: true }, DIAS('Há quantos dias sem abastecimento?')] },
   'Esgoto': { i: '🚽', c: [{ id: 'onde', t: 'select', r: 'Onde está o esgoto?', o: ['Na rua (céu aberto)', 'Na calçada ou quintal', 'Voltando para dentro de casa', 'Bueiro entupido'], req: true }, { id: 'cheiro', t: 'select', r: 'Tem mau cheiro?', o: ['Forte', 'Leve', 'Sem cheiro'], req: true }, DIAS('Há quantos dias acontece?'), FOTO('Foto do problema (opcional)')] },
-  'Religação ou corte': { i: '🔌', c: [{ id: 'motivo', t: 'select', r: 'Qual é a situação?', o: ['Corte sem aviso', 'Corte com a conta paga', 'Pedi religação e não foi feita', 'Outra situação'], req: true }, DIAS('Há quantos dias está sem o serviço?')] },
   'Qualidade da água': { i: '🧪', c: [{ id: 'aparencia', t: 'select', r: 'O que você notou?', o: ['Água turva ou barrenta', 'Cor amarelada ou avermelhada', 'Mau cheiro', 'Gosto estranho', 'Outro'], req: true }, DIAS('Há quantos dias você nota isso?'), FOTO('Foto da água (opcional)')] },
-  'Cobrança incorreta': { i: '🧾', c: [{ id: 'valor', t: 'number', r: 'Valor cobrado (R$)', req: true }, { id: 'mes', t: 'month', r: 'Mês da conta', req: true }, { id: 'habitual', t: 'number', r: 'Valor que você costuma pagar (R$)' }] },
   'Outro': { i: '❓', c: [{ id: 'dias', t: 'number', r: 'Há quantos dias acontece? (opcional)' }, FOTO('Foto (opcional)')] }
 };
-const ROTULOS = { onde: 'Local', cheiro: 'Mau cheiro', afeta: 'Afetados', caixa: 'Caixa d’água', previsto: 'Data esperada', familias: 'Famílias', motivo: 'Situação', aparencia: 'Aparência', valor: 'Valor cobrado (R$)', mes: 'Mês da conta', habitual: 'Valor habitual (R$)' };
+const ROTULOS = { onde: 'Local', cheiro: 'Mau cheiro', afeta: 'Afetados', caixa: 'Caixa d’água', previsto: 'Data esperada', familias: 'Famílias', aparencia: 'Aparência' };
 let tipoAtual = null;
 Object.keys(TIPOS).forEach((nome, n) => {
   const inp = el('input', undefined, 'tile-in'); inp.type = 'radio'; inp.name = 'tipo'; inp.value = nome; inp.id = 'tipo' + n;
@@ -387,16 +387,8 @@ function montar(nome) {
 
 /* ===== Denúncia ===== */
 const form = $('formDenuncia'), mensagem = $('mensagem');
-let coords = null;
-$('btnLocal').onclick = () => {
-  const st = $('localStatus');
-  if (!navigator.geolocation) { st.textContent = 'Seu navegador não permite obter a localização. Preencha o endereço.'; return; }
-  st.textContent = 'Obtendo localização...';
-  navigator.geolocation.getCurrentPosition(
-    (p) => { coords = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }; st.textContent = '✅ Localização registrada.'; },
-    () => { st.textContent = 'Não foi possível obter a localização. Você pode continuar só com o endereço.'; });
-};
-const campos = { nome: 'Informe seu nome completo.', bairro: 'Informe o bairro.', rua: 'Informe a rua.', quadra: 'Informe a quadra.', numero: 'Informe o número da casa.', detalhes: 'Descreva o problema.' };
+$('cep').addEventListener('input', () => { let v = $('cep').value.replace(/\D/g, '').slice(0, 8); if (v.length > 5) v = v.slice(0, 5) + '-' + v.slice(5); $('cep').value = v; });
+const campos = { nome: 'Informe seu nome completo.', cep: 'Informe o CEP com 8 números (ex.: 78110-000).', bairro: 'Informe o bairro.', rua: 'Informe a rua.', quadra: 'Informe a quadra.', numero: 'Informe o número da casa.', detalhes: 'Descreva o problema.' };
 function reduzir(file) {
   return new Promise((res) => {
     const img = new Image(), u = URL.createObjectURL(file);
@@ -413,11 +405,11 @@ form.addEventListener('submit', async (e) => {
   const marca = (id, ok, msg) => { const c = $(id); $('e-' + id).textContent = ok ? '' : msg; c.setAttribute('aria-invalid', !ok); if (!ok && !primeiro) primeiro = c; };
   if (!tipoAtual) { $('e-tipo').textContent = 'Escolha o tipo de problema.'; primeiro = document.querySelector('input[name=tipo]'); }
   else TIPOS[tipoAtual].c.forEach((c) => { if (c.req) { const f = $('x-' + c.id); marca('x-' + c.id, f.value.trim() !== '' && (c.t !== 'number' || Number(f.value) >= 0), 'Preencha este campo.'); } });
-  for (const id in campos) marca(id, $(id).value.trim() !== '', campos[id]);
+  for (const id in campos) marca(id, id === 'cep' ? /^\d{5}-?\d{3}$/.test($(id).value.trim()) : $(id).value.trim() !== '', campos[id]);
   if (primeiro) { primeiro.focus(); return; }
   const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
   aviso('mensagem-sucesso', el('span', 'Enviando seu relato...'));
-  const d = { nome: $('nome').value.trim(), tipo: tipoAtual, bairro: $('bairro').value.trim(), rua: $('rua').value.trim(), quadra: $('quadra').value.trim(), numero: $('numero').value.trim(), detalhes: $('detalhes').value.trim(), data: new Date().toISOString() };
+  const d = { nome: $('nome').value.trim(), tipo: tipoAtual, cep: $('cep').value.trim().replace(/^(\d{5})-?(\d{3})$/, '$1-$2'), bairro: $('bairro').value.trim(), rua: $('rua').value.trim(), quadra: $('quadra').value.trim(), numero: $('numero').value.trim(), detalhes: $('detalhes').value.trim(), data: new Date().toISOString() };
   const extras = {}; let arq = null;
   TIPOS[tipoAtual].c.forEach((c) => {
     const f = $('x-' + c.id);
@@ -427,7 +419,6 @@ form.addEventListener('submit', async (e) => {
     if (c.id === 'dias') d.dias = v; else extras[c.id] = v;
   });
   if (Object.keys(extras).length) d.extras = extras;
-  if (coords) { d.lat = coords.lat; d.lng = coords.lng; }
   if (arq) { d.midia = arq.name.slice(0, 200); if (arq.type.startsWith('image/')) { const f = await reduzir(arq); if (f) d.foto = f; } }
   let protocolo = null;
   for (let t = 0; t < 3 && !protocolo; t++) {
@@ -439,8 +430,7 @@ form.addEventListener('submit', async (e) => {
   btn.disabled = false;
   if (!protocolo) { aviso('mensagem-erro', el('span', 'Não foi possível enviar agora. Verifique a internet e tente de novo.')); return; }
   aviso('mensagem-sucesso', el('span', '✅ Relato registrado com sucesso!'), el('br'), el('span', 'Guarde seu protocolo: '), el('strong', protocolo, 'protocolo-num'), el('br'), el('span', 'Use-o em "Acompanhar denúncia" para ver o andamento.'));
-  form.reset(); coords = null; tipoAtual = null; $('blocoTipo').replaceChildren();
-  $('localStatus').textContent = 'A localização é opcional e ajuda a equipe a encontrar o problema.';
+  form.reset(); tipoAtual = null; $('blocoTipo').replaceChildren();
 });
 
 /* ===== Consulta ===== */
@@ -527,11 +517,9 @@ function tabela() {
     const tdPb = el('td'), info = Object.entries(d.extras || {}).map(([k, v]) => `${ROTULOS[k] || k}: ${v}`);
     if (d.dias != null) info.unshift(`Dias: ${d.dias}`);
     tdPb.append(el('strong', tipoDe(d)), el('br'), el('span', d.detalhes)); if (info.length) tdPb.append(el('br'), el('small', info.join(' · ')));
-    tr.append(tdP, el('td', `${d.bairro} – ${d.rua}, Qd ${d.quadra}, nº ${d.numero}`), tdPb);
+    tr.append(tdP, el('td', `${d.rua}, Qd ${d.quadra}, nº ${d.numero} – ${d.bairro}${d.cep ? ' – CEP ' + d.cep : ''}`), tdPb);
     const tdF = el('td');
     if (d.foto) { const bt = el('button', undefined, 'foto-btn'), im = el('img'); bt.type = 'button'; bt.setAttribute('aria-label', 'Ampliar foto da denúncia ' + d.protocolo); im.src = d.foto; im.alt = ''; bt.append(im); bt.onclick = () => { $('imgFoto').src = d.foto; $('dlgFoto').showModal(); }; tdF.append(bt); } else tdF.textContent = '—';
-    const tdM = el('td'), url = linkMapa(d);
-    if (url) { const a = el('a', 'Ver mapa'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; tdM.append(a); } else tdM.textContent = '—';
     const tdPr = el('td'), sp = el('select');
     sp.setAttribute('aria-label', 'Prioridade da denúncia ' + d.protocolo);
     PRIOR.forEach((p) => { const o = el('option', p); o.value = p; if (p === prior(d)) o.selected = true; sp.append(o); });
@@ -553,7 +541,7 @@ function tabela() {
       catch (err) { console.error(err); alert('Não foi possível excluir. Confira se as regras do Firebase foram atualizadas.'); }
     };
     tdA.append(ex);
-    tr.append(tdF, tdM, tdPr, tdS, tdO, tdA); tb.append(tr);
+    tr.append(tdF, tdPr, tdS, tdO, tdA); tb.append(tr);
   });
 }
 function avaliacoes() {
@@ -569,7 +557,7 @@ function avaliacoes() {
   });
 }
 $('exportar').onclick = () => {
-  const cab = ['protocolo', 'data', 'nome', 'tipo', 'extras', 'bairro', 'rua', 'quadra', 'numero', 'dias', 'detalhes', 'lat', 'lng', 'prioridade', 'status', 'obs'];
+  const cab = ['protocolo', 'data', 'nome', 'tipo', 'extras', 'cep', 'bairro', 'rua', 'quadra', 'numero', 'dias', 'detalhes', 'prioridade', 'status', 'obs'];
   const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const csv = [cab.join(',')].concat(lista.map((d) => cab.map((c) => q(c === 'prioridade' ? prior(d) : c === 'tipo' ? tipoDe(d) : c === 'extras' ? JSON.stringify(d.extras || {}) : d[c])).join(','))).join('\n');
   const a = document.createElement('a');
